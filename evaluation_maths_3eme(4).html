@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Évaluation Diagnostic — Mathématiques Niveau 3ème</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f1f5f9;
+    min-height: 100vh;
+    color: #1e293b;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    text-align: center;
+    padding: 24px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(30,58,138,0.3);
+  }
+  .header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.3px; }
+  .header p { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+  .container { max-width: 900px; margin: 0 auto; padding: 30px 16px 60px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  /* Alerts */
+  .alert {
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .alert-orange { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+  .alert-blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .alert-green { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 10px rgba(16,185,129,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(16,185,129,0.45); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: #e5e7eb;
+    color: #374151;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: #d1d5db; }
+  .btn-pdf {
+    background: linear-gradient(135deg, #3b82f6, #1e3a8a);
+    color: white;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 10px rgba(59,130,246,0.35);
+  }
+  .btn-pdf:hover { transform: translateY(-1px); }
+  .btn-pdf:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Form fields */
+  label { font-size: 0.9rem; font-weight: 600; color: #374151; display: block; margin-bottom: 6px; }
+  .required { color: #ef4444; }
+  input[type="text"], input[type="tel"], input[type="number"], input[type="date"], textarea, select {
+    width: 100%;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: white;
+    color: #1e293b;
+  }
+  input:focus, textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .form-group { margin-bottom: 18px; }
+  .grades-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 600px) { .grades-grid { grid-template-columns: 1fr 1fr; } }
+  .grade-input label { font-size: 0.85rem; color: #6b7280; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: #e2e8f0;
+    border-radius: 99px;
+    height: 7px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label { font-size: 0.82rem; color: #6b7280; text-align: right; margin-bottom: 16px; }
+
+  /* Part header */
+  .part-header {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Exercise blocks */
+  .exercise-block {
+    background: #f9fafb;
+    border-left: 4px solid #3b82f6;
+    border-radius: 0 10px 10px 0;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .exercise-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .exercise-title { font-weight: 700; color: #1e3a8a; font-size: 0.95rem; }
+  .exercise-subtitle { font-size: 0.82rem; color: #6b7280; font-style: italic; margin-bottom: 14px; }
+  .chapter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    background: #fef3c7;
+    border: 1.5px solid #fcd34d;
+    color: #92400e;
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .chapter-toggle:hover { background: #fde68a; }
+  .chapter-toggle input[type="checkbox"] { accent-color: #d97706; width: 15px; height: 15px; cursor: pointer; }
+  .exercise-content.locked {
+    opacity: 0.4;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Question items */
+  .question-item { margin-bottom: 16px; }
+  .question-text { font-size: 0.9rem; color: #374151; margin-bottom: 8px; line-height: 1.5; }
+  .math-expression {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.95rem;
+    color: #1e293b;
+    margin-bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-height: 44px;
+  }
+  /* Vraie écriture fractionnaire */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.88rem;
+    line-height: 1.15;
+    margin: 0 2px;
+  }
+  .frac .num {
+    border-bottom: 1.8px solid #1e293b;
+    padding: 0 4px 2px;
+    text-align: center;
+    min-width: 16px;
+  }
+  .frac .den {
+    padding: 2px 4px 0;
+    text-align: center;
+    min-width: 16px;
+  }
+  .answer-input {
+    background: white;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    width: 100%;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .answer-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+  .answer-textarea {
+    background: white;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    width: 100%;
+    min-height: 90px;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+  .answer-textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+
+  /* Table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 10px 0; }
+  .data-table th {
+    background: #3b82f6;
+    color: white;
+    padding: 10px 14px;
+    text-align: center;
+    border: 1px solid #1e3a8a;
+  }
+  .data-table td {
+    padding: 9px 14px;
+    text-align: center;
+    border: 1px solid #1e3a8a;
+    background: white;
+  }
+  .data-table input { border: 1px solid #93c5fd; border-radius: 4px; padding: 4px 8px; text-align: center; width: 80px; font-size: 0.85rem; }
+
+  /* SVG Graph */
+  .graph-container {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+    text-align: center;
+  }
+
+  /* Radio pills (Part 6) */
+  .radio-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .radio-pill {
+    padding: 7px 16px;
+    border-radius: 99px;
+    border: 1.5px solid #d1d5db;
+    background: white;
+    color: #374151;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+  }
+  .radio-pill:hover { border-color: #3b82f6; color: #1e3a8a; }
+  .radio-pill.selected { background: #1e3a8a; color: white; border-color: #1e3a8a; }
+  .section-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #3b82f6;
+    margin: 20px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #bfdbfe;
+  }
+  .likert-item { margin-bottom: 14px; }
+  .likert-question { font-size: 0.9rem; color: #374151; margin-bottom: 8px; line-height: 1.5; }
+
+  /* Composition list */
+  .composition-list { list-style: none; padding: 0; }
+  .composition-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #374151;
+  }
+  .composition-list li::before { content: "•"; color: #3b82f6; font-size: 1.2rem; }
+  .composition-list li:last-child { border-bottom: none; }
+
+  /* Consignes */
+  .consigne-list { list-style: none; padding: 0; }
+  .consigne-list li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #374151;
+    line-height: 1.5;
+  }
+  .consigne-list li::before { content: "•"; color: #3b82f6; flex-shrink: 0; margin-top: 1px; }
+
+  /* After eval section */
+  .after-eval { background: #f0f9ff; border-radius: 10px; padding: 18px 20px; margin-top: 20px; }
+  .after-eval-title {
+    font-weight: 700;
+    color: #1e3a8a;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .after-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: #374151;
+  }
+  .step-num {
+    background: #3b82f6;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Page 4 summary */
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 500px) { .summary-grid { grid-template-columns: 1fr; } }
+  .summary-cell { text-align: center; }
+  .summary-cell .label { font-size: 0.78rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  .summary-cell .value { font-size: 1.1rem; font-weight: 700; color: #1e3a8a; margin-top: 4px; }
+  .part-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+    color: #374151;
+  }
+  .check-icon { color: #10b981; font-size: 1rem; }
+
+  /* Checkbox */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #166534;
+    font-weight: 600;
+  }
+  .checkbox-row input[type="checkbox"] { accent-color: #10b981; width: 17px; height: 17px; cursor: pointer; }
+
+  /* Page 5 celebration */
+  .celebration-box {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-radius: 16px;
+    padding: 40px 30px;
+    text-align: center;
+    color: white;
+    margin-bottom: 24px;
+  }
+  .celebration-box .trophy { font-size: 3.5rem; margin-bottom: 12px; }
+  .celebration-box h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+  .celebration-box p { font-size: 1rem; opacity: 0.9; }
+  .next-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+    color: #374151;
+    line-height: 1.5;
+  }
+  .step-circle {
+    background: #3b82f6;
+    color: white;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .contact-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 20px;
+  }
+  .contact-card .name { font-weight: 700; color: #1e3a8a; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .contact-card .detail { font-size: 0.88rem; color: #374151; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+
+  /* Page 1 intro */
+  .page1-intro-text { font-size: 0.95rem; color: #374151; line-height: 1.7; margin-bottom: 16px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .card { padding: 18px; }
+    .header h1 { font-size: 1.1rem; }
+    .btn-primary, .btn-secondary, .btn-pdf { padding: 11px 18px; font-size: 0.88rem; }
+  }
+
+  /* Auto-save indicator */
+  #autosave-indicator {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #1e3a8a;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  #autosave-indicator.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📐 Évaluation Diagnostic — Mathématiques Niveau 3ème</h1>
+  <p>Identification des points forts et des lacunes</p>
+</div>
+
+<div class="container">
+
+  <!-- ========== PAGE 1 — ACCUEIL ========== -->
+  <div class="page active" id="page-1">
+    <div class="card">
+      <h2 style="font-size:1.5rem;font-weight:800;color:#1e3a8a;margin-bottom:16px;text-align:center;">Testez votre niveau en maths avant le brevet !</h2>
+
+      <div style="margin-bottom:20px;">
+        <div style="font-weight:700;color:#1e3a8a;font-size:1rem;margin-bottom:10px;">📋 À quoi est destinée l'évaluation ?</div>
+        <p class="page1-intro-text">
+          L'objectif est d'identifier vos points forts et vos points faibles afin d'établir un plan d'action personnalisé pour vous préparer au mieux pour le brevet. À l'issue de cette évaluation, un rapport approfondi sera généré, précisant les notions sur lesquelles vous devez concentrer vos efforts.
+        </p>
+      </div>
+
+      <div class="card-title">📚 Composition</div>
+      <ul class="composition-list">
+        <li>Partie 1 : Savoir calculer</li>
+        <li>Partie 2 : Manipuler des expressions algébriques</li>
+        <li>Partie 3 : Raisonner</li>
+        <li>Partie 4 : Lire et interpréter</li>
+        <li>Partie 5 : Modélisation complète</li>
+        <li>Partie 6 : Méthodes de travail</li>
+      </ul>
+
+      <div class="card-title" style="margin-top:20px;">📌 Consignes importantes</div>
+      <ul class="consigne-list">
+        <li>Faites cette évaluation dans des conditions réelles d'examen</li>
+        <li>Installez-vous au calme, sans distraction</li>
+        <li>Utilisez une feuille de brouillon</li>
+        <li>Prenez votre temps</li>
+        <li>Faites cette évaluation sans aide (sauf indication contraire), cela permettra d'avoir un diagnostic précis</li>
+        <li>Cette évaluation peut être faite en plusieurs fois</li>
+      </ul>
+
+      <div class="after-eval">
+        <div class="after-eval-title">🎓 Après l'évaluation</div>
+        <div class="after-step"><div class="step-num">1</div><span>Téléchargez votre fichier PDF</span></div>
+        <div class="after-step"><div class="step-num">2</div><span>Envoyez-le à <strong>arnaud.reydellet@ac-lyon.fr</strong></span></div>
+        <div class="after-step"><div class="step-num">3</div><span>Vous recevrez un rapport personnalisé dans 24–48h</span></div>
+      </div>
+    </div>
+    <div class="nav-buttons" style="justify-content:flex-end;">
+      <button class="btn-primary" onclick="goToPage(2)">✅ J'ai compris, continuer →</button>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 2 — IDENTITÉ ========== -->
+  <div class="page" id="page-2">
+    <div class="card">
+      <div class="card-title">👤 Vos informations</div>
+      <div class="form-group">
+        <label>Prénom <span class="required">*</span></label>
+        <input type="text" id="prenom" placeholder="Votre prénom" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Nom <span class="required">*</span></label>
+        <input type="text" id="nom" placeholder="Votre nom" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Votre numéro de téléphone <span class="required">*</span></label>
+        <input type="tel" id="telephone" placeholder="Ex: 06 12 34 56 78" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Date de naissance <span class="required">*</span></label>
+        <input type="date" id="date-naissance" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="date-eval">
+      </div>
+      <div class="form-group">
+        <label>Votre moyenne en maths</label>
+        <div class="grades-grid">
+          <div class="grade-input">
+            <label>en 6ème</label>
+            <input type="number" id="moy-6" placeholder="ex: 14" min="0" max="20" step="0.5" oninput="autoSave()">
+          </div>
+          <div class="grade-input">
+            <label>en 5ème</label>
+            <input type="number" id="moy-5" placeholder="ex: 13" min="0" max="20" step="0.5" oninput="autoSave()">
+          </div>
+          <div class="grade-input">
+            <label>en 4ème</label>
+            <input type="number" id="moy-4" placeholder="ex: 12" min="0" max="20" step="0.5" oninput="autoSave()">
+          </div>
+          <div class="grade-input">
+            <label>en 3ème</label>
+            <input type="number" id="moy-3" placeholder="ex: 11" min="0" max="20" step="0.5" oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Votre objectif en maths</label>
+        <input type="text" id="objectif" placeholder="Ex: Obtenir plus de 15/20 au brevet" oninput="autoSave()">
+      </div>
+      <div class="alert alert-green">
+        <span class="alert-icon">✅</span>
+        <span>Êtes-vous prêt(e) ? Assurez-vous d'avoir une feuille de brouillon avant de commencer.</span>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-secondary" onclick="goToPage(1)">← Retour</button>
+      <button class="btn-primary" onclick="startEval()">🚀 Commencer l'évaluation</button>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 3 — EXERCICES ========== -->
+  <div class="page" id="page-3">
+    <!-- Progress bar -->
+    <div id="progress-wrap" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:0.85rem;font-weight:600;color:#374151;" id="part-label">Partie 1/6</span>
+        <span style="font-size:0.85rem;color:#6b7280;" id="progress-pct">17%</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:17%"></div></div>
+    </div>
+
+    <!-- ===== PARTIE 1 ===== -->
+    <div class="part-section active-part" id="part-1-section">
+      <div class="part-header">📊 Partie 1 : Savoir calculer</div>
+      <div class="alert alert-blue">
+        <span class="alert-icon">ℹ️</span>
+        <span>Il est possible que vous n'ayez pas vu un chapitre en cours, l'année n'étant pas encore terminée. Si vous ne savez pas répondre à une question, vous pouvez la passer.</span>
+      </div>
+
+      <!-- Exercice 1 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 1 : Opérations sur les fractions</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex1-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex1-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Simplifier le plus possible la fraction suivante :</div>
+            <div class="math-expression"><span class="frac"><span class="num">18</span><span class="den">24</span></span></div>
+            <input type="text" class="answer-input" id="p1_ex1_q1" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Additionner les fractions suivantes :</div>
+            <div class="math-expression"><span class="frac"><span class="num">3</span><span class="den">7</span></span> + <span class="frac"><span class="num">2</span><span class="den">7</span></span></div>
+            <input type="text" class="answer-input" id="p1_ex1_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Additionner les fractions suivantes :</div>
+            <div class="math-expression"><span class="frac"><span class="num">1</span><span class="den">3</span></span> + <span class="frac"><span class="num">1</span><span class="den">4</span></span></div>
+            <input type="text" class="answer-input" id="p1_ex1_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Additionner les fractions suivantes :</div>
+            <div class="math-expression"><span class="frac"><span class="num">3</span><span class="den">4</span></span> + <span class="frac"><span class="num">5</span><span class="den">6</span></span></div>
+            <input type="text" class="answer-input" id="p1_ex1_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">5. Multiplier les fractions suivantes :</div>
+            <div class="math-expression"><span class="frac"><span class="num">3</span><span class="den">4</span></span> × <span class="frac"><span class="num">5</span><span class="den">6</span></span></div>
+            <input type="text" class="answer-input" id="p1_ex1_q5" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercice 2 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 2 : Nombres relatifs</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex2-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex2-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Calculer :</div>
+            <div class="math-expression">(−5) + 8</div>
+            <input type="text" class="answer-input" id="p1_ex2_q1" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Calculer :</div>
+            <div class="math-expression">3 − (−4)</div>
+            <input type="text" class="answer-input" id="p1_ex2_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Calculer :</div>
+            <div class="math-expression">(−7) + 3 + (−2) + 6</div>
+            <input type="text" class="answer-input" id="p1_ex2_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Calculer :</div>
+            <div class="math-expression">(−3) × (−5)</div>
+            <input type="text" class="answer-input" id="p1_ex2_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">5. Calculer :</div>
+            <div class="math-expression">(−24) ÷ 6</div>
+            <input type="text" class="answer-input" id="p1_ex2_q5" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">6. Calculer :</div>
+            <div class="math-expression">(−2) × 3 + (−4)</div>
+            <input type="text" class="answer-input" id="p1_ex2_q6" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercice 3 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 3 : Priorités opératoires</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex3-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex3-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Calculer :</div>
+            <div class="math-expression">3 + 4 × 2</div>
+            <input type="text" class="answer-input" id="p1_ex3_q1" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Calculer :</div>
+            <div class="math-expression">(3 + 4) × 2</div>
+            <input type="text" class="answer-input" id="p1_ex3_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Calculer :</div>
+            <div class="math-expression">12 − 6 ÷ 3 + 1</div>
+            <input type="text" class="answer-input" id="p1_ex3_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Calculer :</div>
+            <div class="math-expression">(12 − 6) ÷ (3 + 1)</div>
+            <input type="text" class="answer-input" id="p1_ex3_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">5. Calculer :</div>
+            <div class="math-expression">2 × (5 − 3)²</div>
+            <input type="text" class="answer-input" id="p1_ex3_q5" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToPage(2)">← Retour</button>
+        <button class="btn-primary" onclick="nextPart(2)">Partie suivante →</button>
+      </div>
+    </div>
+
+    <!-- ===== PARTIE 2 ===== -->
+    <div class="part-section" id="part-2-section" style="display:none;">
+      <div class="part-header">🔢 Partie 2 : Algèbre et expressions littérales</div>
+      <div class="alert alert-blue">
+        <span class="alert-icon">ℹ️</span>
+        <span>Il est possible que vous n'ayez pas vu un chapitre en cours, l'année n'étant pas encore terminée. Si vous ne savez pas répondre à une question, vous pouvez la passer.</span>
+      </div>
+
+      <!-- Exercice 4 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 4 : Développer et réduire</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex4-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex4-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Développer et réduire :</div>
+            <div class="math-expression">3(2<em>x</em> − 1)</div>
+            <input type="text" class="answer-input" id="p2_ex4_q1" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Développer et réduire :</div>
+            <div class="math-expression">−2(<em>x</em> + 5)</div>
+            <input type="text" class="answer-input" id="p2_ex4_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Développer et réduire :</div>
+            <div class="math-expression">4(3<em>x</em> − 2) + <em>x</em></div>
+            <input type="text" class="answer-input" id="p2_ex4_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Développer et réduire :</div>
+            <div class="math-expression">(<em>x</em> + 3)(<em>x</em> − 1)</div>
+            <input type="text" class="answer-input" id="p2_ex4_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">5. Factoriser :</div>
+            <div class="math-expression">6<em>x</em> + 9</div>
+            <input type="text" class="answer-input" id="p2_ex4_q5" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">6. Factoriser :</div>
+            <div class="math-expression">4<em>x</em>² − 12<em>x</em></div>
+            <input type="text" class="answer-input" id="p2_ex4_q6" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercice 5 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 5 : Résoudre des équations</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex5-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex5-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Résoudre :</div>
+            <div class="math-expression">2<em>x</em> + 3 = 11</div>
+            <input type="text" class="answer-input" id="p2_ex5_q1" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Résoudre :</div>
+            <div class="math-expression">5<em>x</em> − 4 = 2<em>x</em> + 8</div>
+            <input type="text" class="answer-input" id="p2_ex5_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Résoudre :</div>
+            <div class="math-expression">3(<em>x</em> − 2) = 9</div>
+            <input type="text" class="answer-input" id="p2_ex5_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Résoudre :</div>
+            <div class="math-expression">−2<em>x</em> + 7 = 1</div>
+            <input type="text" class="answer-input" id="p2_ex5_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">5. Résoudre :</div>
+            <div class="math-expression">4(<em>x</em> + 1) = 2(<em>x</em> + 5)</div>
+            <input type="text" class="answer-input" id="p2_ex5_q5" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercice 6 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 6 : Substitution</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex6-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex6-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Calculer la valeur de <em>3x − 5</em> pour <em>x</em> = 4</div>
+            <input type="text" class="answer-input" id="p2_ex6_q1" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Calculer la valeur de <em>x² + 2x</em> pour <em>x</em> = −3</div>
+            <input type="text" class="answer-input" id="p2_ex6_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Calculer la valeur de <em>2(x + 1) − x</em> pour <em>x</em> = 7</div>
+            <input type="text" class="answer-input" id="p2_ex6_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Soit A = 4<em>x</em> − 2 et B = 2<em>x</em> + 6. Pour quelle valeur de <em>x</em> a-t-on A = B ?</div>
+            <input type="text" class="answer-input" id="p2_ex6_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevPart(1)">← Partie précédente</button>
+        <button class="btn-primary" onclick="nextPart(3)">Partie suivante →</button>
+      </div>
+    </div>
+
+    <!-- ===== PARTIE 3 ===== -->
+    <div class="part-section" id="part-3-section" style="display:none;">
+      <div class="part-header">📐 Partie 3 : Géométrie</div>
+      <div class="alert alert-blue">
+        <span class="alert-icon">ℹ️</span>
+        <span>Il est possible que vous n'ayez pas vu un chapitre en cours, l'année n'étant pas encore terminée. Si vous ne savez pas répondre à une question, vous pouvez la passer.</span>
+      </div>
+
+      <!-- Exercice 7 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 7 : Géométrie, propriétés et calculs</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex7-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex7-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Dans un triangle rectangle, les deux côtés de l'angle droit mesurent 3 cm et 4 cm. Calculer la longueur de l'hypoténuse.</div>
+            <textarea class="answer-textarea" id="p3_ex7_q1" placeholder="Votre réponse..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Dans un triangle, on sait que AB = 10 cm, AC = 6 cm et BC = 8 cm. Ce triangle est-il rectangle ? Justifier.</div>
+            <textarea class="answer-textarea" id="p3_ex7_q2" placeholder="Votre réponse avec justification..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Calculer l'aire d'un triangle de base 8 cm et de hauteur 5 cm.</div>
+            <textarea class="answer-textarea" id="p3_ex7_q3" placeholder="Votre réponse..." oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevPart(2)">← Partie précédente</button>
+        <button class="btn-primary" onclick="nextPart(4)">Partie suivante →</button>
+      </div>
+    </div>
+
+    <!-- ===== PARTIE 4 ===== -->
+    <div class="part-section" id="part-4-section" style="display:none;">
+      <div class="part-header">📊 Partie 4 : Lire et interpréter</div>
+      <div class="alert alert-blue">
+        <span class="alert-icon">ℹ️</span>
+        <span>Il est possible que vous n'ayez pas vu un chapitre en cours, l'année n'étant pas encore terminée. Si vous ne savez pas répondre à une question, vous pouvez la passer.</span>
+      </div>
+
+      <!-- Exercice 8 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 8 : Proportionnalité et fonctions</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex8-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex8-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Un article coûte 45 €. On applique une réduction de 20 %. Quel est le nouveau prix ?</div>
+            <input type="text" class="answer-input" id="p4_ex8_q1" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Dans un tableau de proportionnalité, on a : 3 correspond à 7,5. Quelle valeur correspond à 8 ?</div>
+            <input type="text" class="answer-input" id="p4_ex8_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Une voiture parcourt 360 km en 4 heures. Quelle distance parcourt-elle en 7 heures à la même vitesse ?</div>
+            <input type="text" class="answer-input" id="p4_ex8_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Un produit a augmenté de 15 €, passant de 60 € à 75 €. Quel est le pourcentage d'augmentation ?</div>
+            <input type="text" class="answer-input" id="p4_ex8_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">5. Le tableau suivant est-il un tableau de proportionnalité ? Justifier.</div>
+            <table class="data-table" style="width:auto;margin-bottom:10px;">
+              <thead><tr><th><em>x</em></th><th>4</th><th>6</th><th>10</th></tr></thead>
+              <tbody><tr><td><em>y</em></td><td>10</td><td>15</td><td>24</td></tr></tbody>
+            </table>
+            <textarea class="answer-textarea" id="p4_ex8_q5" placeholder="Votre réponse avec justification..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">6. Sur une carte, 1 cm représente 5 km. Deux villes sont distantes de 7,5 cm sur la carte. Quelle est la distance réelle ?</div>
+            <input type="text" class="answer-input" id="p4_ex8_q6" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercice 9 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 9 : Lecture de données et proportionnalité</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex9-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">Lire attentivement le tableau et répondre aux questions.</div>
+        <div id="ex9-content" class="exercise-content">
+          <p style="font-size:0.9rem;color:#374151;margin-bottom:10px;">Un magasin vend des stylos. Voici un tableau récapitulatif :</p>
+          <table class="data-table" style="margin-bottom:16px;">
+            <thead><tr><th>Nombre de stylos</th><th>3</th><th>6</th><th>9</th><th>12</th></tr></thead>
+            <tbody><tr><td>Prix en €</td><td>4,50</td><td>9,00</td><td>13,50</td><td>18,00</td></tr></tbody>
+          </table>
+          <div class="question-item">
+            <div class="question-text">1. Ce tableau est-il un tableau de proportionnalité ? Justifier.</div>
+            <textarea class="answer-textarea" id="p4_ex9_q1" placeholder="Votre réponse avec justification..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Quel est le prix d'un stylo ?</div>
+            <input type="text" class="answer-input" id="p4_ex9_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Combien coûtent 20 stylos ?</div>
+            <input type="text" class="answer-input" id="p4_ex9_q3" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Avec 30 €, combien de stylos peut-on acheter ?</div>
+            <input type="text" class="answer-input" id="p4_ex9_q4" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercice 10 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 10 : Fonctions</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex10-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">L'utilisation de la calculatrice n'est pas souhaitée. Utiliser un brouillon pour effectuer vos calculs et indiquer uniquement le résultat dans la case.</div>
+        <div id="ex10-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Soit <em>f</em> la fonction définie par <em>f(x) = 2x − 3</em>. Calculer <em>f(0)</em>, <em>f(4)</em> et <em>f(−1)</em>.</div>
+            <textarea class="answer-textarea" id="p4_ex10_q1" placeholder="Votre réponse..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Soit <em>g</em> la fonction définie par <em>g(x) = −x + 5</em>. Pour quelle valeur de <em>x</em> a-t-on <em>g(x) = 0</em> ?</div>
+            <input type="text" class="answer-input" id="p4_ex10_q2" placeholder="Votre réponse..." oninput="autoSave()">
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. On considère la courbe représentée ci-dessous :</div>
+            <div class="graph-container">
+              <svg width="300" height="280" viewBox="-30 -20 300 280" style="display:block;margin:0 auto;">
+                <!-- Grid -->
+                <defs>
+                  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e5e7eb" stroke-width="0.8"/>
+                  </pattern>
+                </defs>
+                <rect x="-30" y="-20" width="300" height="280" fill="url(#grid)"/>
+                <!-- Axes -->
+                <line x1="120" y1="0" x2="120" y2="240" stroke="#374151" stroke-width="1.5"/>
+                <line x1="0" y1="160" x2="240" y2="160" stroke="#374151" stroke-width="1.5"/>
+                <!-- Arrow heads -->
+                <polygon points="120,0 116,10 124,10" fill="#374151"/>
+                <polygon points="240,160 230,156 230,164" fill="#374151"/>
+                <!-- X axis labels -->
+                <text x="120" y="175" text-anchor="middle" font-size="11" fill="#6b7280">0</text>
+                <text x="160" y="175" text-anchor="middle" font-size="11" fill="#6b7280">1</text>
+                <text x="200" y="175" text-anchor="middle" font-size="11" fill="#6b7280">2</text>
+                <text x="80" y="175" text-anchor="middle" font-size="11" fill="#6b7280">-1</text>
+                <text x="40" y="175" text-anchor="middle" font-size="11" fill="#6b7280">-2</text>
+                <!-- Y axis labels -->
+                <text x="110" y="164" text-anchor="end" font-size="11" fill="#6b7280">0</text>
+                <text x="110" y="124" text-anchor="end" font-size="11" fill="#6b7280">1</text>
+                <text x="110" y="84" text-anchor="end" font-size="11" fill="#6b7280">2</text>
+                <text x="110" y="44" text-anchor="end" font-size="11" fill="#6b7280">3</text>
+                <text x="110" y="4" text-anchor="end" font-size="11" fill="#6b7280">4</text>
+                <!-- Tick marks -->
+                <line x1="160" y1="157" x2="160" y2="163" stroke="#374151" stroke-width="1.2"/>
+                <line x1="200" y1="157" x2="200" y2="163" stroke="#374151" stroke-width="1.2"/>
+                <line x1="80" y1="157" x2="80" y2="163" stroke="#374151" stroke-width="1.2"/>
+                <line x1="40" y1="157" x2="40" y2="163" stroke="#374151" stroke-width="1.2"/>
+                <line x1="117" y1="120" x2="123" y2="120" stroke="#374151" stroke-width="1.2"/>
+                <line x1="117" y1="80" x2="123" y2="80" stroke="#374151" stroke-width="1.2"/>
+                <line x1="117" y1="40" x2="123" y2="40" stroke="#374151" stroke-width="1.2"/>
+                <line x1="117" y1="0" x2="123" y2="0" stroke="#374151" stroke-width="1.2"/>
+                <!-- Parabole f(x)=x² : points clés: (-2,4),(-1,1),(0,0),(1,1),(2,4) -->
+                <!-- x=0 → pixel(120,160), x=1→(160,120), x=2→(200,0+160-160=0... wait: y=x², so y=0→row=160, y=1→row=120, y=4→row=0 -->
+                <!-- pixel_x = 120 + x*40, pixel_y = 160 - y*40 -->
+                <polyline
+                  points="40,0 80,120 120,160 160,120 200,0"
+                  fill="none"
+                  stroke="#10b981"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                />
+                <!-- Dots -->
+                <circle cx="120" cy="160" r="4" fill="#10b981"/>
+                <circle cx="160" cy="120" r="4" fill="#10b981"/>
+                <circle cx="200" cy="0" r="4" fill="#10b981"/>
+                <circle cx="80" cy="120" r="4" fill="#10b981"/>
+                <circle cx="40" cy="0" r="4" fill="#10b981"/>
+                <!-- Axis names -->
+                <text x="232" y="155" font-size="12" fill="#374151"><tspan font-style="italic">x</tspan></text>
+                <text x="125" y="10" font-size="12" fill="#374151"><tspan font-style="italic">y</tspan></text>
+                <!-- Legend -->
+                <text x="195" y="25" font-size="11" fill="#10b981" font-style="italic">f(x) = x²</text>
+              </svg>
+              <p style="font-size:0.8rem;color:#6b7280;margin-top:4px;">Représentation graphique de <em>f(x) = x²</em></p>
+            </div>
+            <div class="question-item" style="margin-top:12px;">
+              <div class="question-text">Quelle est l'image de 1 ?</div>
+              <input type="text" class="answer-input" id="p4_ex10_q3a" placeholder="Votre réponse..." oninput="autoSave()">
+            </div>
+            <div class="question-item">
+              <div class="question-text">Donner les antécédents de 1.</div>
+              <input type="text" class="answer-input" id="p4_ex10_q3b" placeholder="Votre réponse..." oninput="autoSave()">
+            </div>
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Soit <em>f(x) = x − 1</em>. Compléter le tableau de valeurs suivant :</div>
+            <table class="data-table" style="width:auto;">
+              <thead>
+                <tr>
+                  <th><em>x</em></th>
+                  <th>−2</th>
+                  <th>0</th>
+                  <th>2</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><em>f(x)</em></td>
+                  <td><input type="text" id="p4_ex10_q4a" oninput="autoSave()" placeholder="..."></td>
+                  <td><input type="text" id="p4_ex10_q4b" oninput="autoSave()" placeholder="..."></td>
+                  <td><input type="text" id="p4_ex10_q4c" oninput="autoSave()" placeholder="..."></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevPart(3)">← Partie précédente</button>
+        <button class="btn-primary" onclick="nextPart(5)">Partie suivante →</button>
+      </div>
+    </div>
+
+    <!-- ===== PARTIE 5 ===== -->
+    <div class="part-section" id="part-5-section" style="display:none;">
+      <div class="part-header">🧠 Partie 5 : Raisonnement et communication mathématique</div>
+      <div class="alert alert-blue">
+        <span class="alert-icon">ℹ️</span>
+        <span>Il est possible que vous n'ayez pas vu un chapitre en cours, l'année n'étant pas encore terminée. Si vous ne savez pas répondre à une question, vous pouvez la passer.</span>
+      </div>
+
+      <!-- Exercice 11 -->
+      <div class="exercise-block">
+        <div class="exercise-title-row">
+          <div class="exercise-title">Exercice 11 : Raisonnement et justification</div>
+          <label class="chapter-toggle"><input type="checkbox" onchange="toggleExercice(this,'ex11-content')"> Je n'ai pas encore vu ce chapitre</label>
+        </div>
+        <div class="exercise-subtitle">Lire attentivement chaque énoncé. Rédiger une réponse claire et justifiée.</div>
+        <div id="ex11-content" class="exercise-content">
+          <div class="question-item">
+            <div class="question-text">1. Un élève affirme que (−3)² = −9. A-t-il raison ? Justifier.</div>
+            <textarea class="answer-textarea" id="p5_ex11_q1" placeholder="Votre réponse avec justification..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">2. Marie dit que <span class="frac" style="font-size:0.85rem;"><span class="num">1</span><span class="den">2</span></span> + <span class="frac" style="font-size:0.85rem;"><span class="num">1</span><span class="den">3</span></span> = <span class="frac" style="font-size:0.85rem;"><span class="num">2</span><span class="den">5</span></span>. A-t-elle raison ? Corriger si nécessaire.</div>
+            <textarea class="answer-textarea" id="p5_ex11_q2" placeholder="Votre réponse avec justification..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">3. Un rectangle a un périmètre de 36 cm. Sa longueur est le double de sa largeur. Quelles sont ses dimensions ?</div>
+            <textarea class="answer-textarea" id="p5_ex11_q3" placeholder="Votre réponse avec justification..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="question-item">
+            <div class="question-text">4. Paul gagne 1 200 € par mois. Il dépense 35 % de son salaire en loyer et 20 % en nourriture. Combien lui reste-t-il ?</div>
+            <textarea class="answer-textarea" id="p5_ex11_q4" placeholder="Votre réponse avec justification..." oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevPart(4)">← Partie précédente</button>
+        <button class="btn-primary" onclick="nextPart(6)">Partie suivante →</button>
+      </div>
+    </div>
+
+    <!-- ===== PARTIE 6 ===== -->
+    <div class="part-section" id="part-6-section" style="display:none;">
+      <div class="part-header">📝 Partie 6 : Méthodes de travail</div>
+      <div class="alert alert-blue">
+        <span class="alert-icon">ℹ️</span>
+        <span>Il n'y a pas de bonne ou mauvaise réponse. Pour chaque affirmation, choisissez la réponse qui vous correspond le mieux.</span>
+      </div>
+
+      <div class="exercise-block">
+        <div class="section-label">A — Mon travail à la maison</div>
+        <div id="likert-questions"></div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="prevPart(5)">← Partie précédente</button>
+        <button class="btn-primary" onclick="goToPage(4)">Terminer →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 4 — RÉCAPITULATIF ========== -->
+  <div class="page" id="page-4">
+    <div class="card">
+      <div class="card-title">📋 Récapitulatif</div>
+      <div class="summary-grid">
+        <div class="summary-cell">
+          <div class="label">Prénom</div>
+          <div class="value" id="sum-prenom">—</div>
+        </div>
+        <div class="summary-cell">
+          <div class="label">Nom</div>
+          <div class="value" id="sum-nom">—</div>
+        </div>
+        <div class="summary-cell">
+          <div class="label">Date</div>
+          <div class="value" id="sum-date">—</div>
+        </div>
+      </div>
+      <div>
+        <div class="part-check"><span class="check-icon">✅</span> Partie 1 : Savoir calculer — 3 exercices</div>
+        <div class="part-check"><span class="check-icon">✅</span> Partie 2 : Algèbre et expressions algébriques — 3 exercices</div>
+        <div class="part-check"><span class="check-icon">✅</span> Partie 3 : Géométrie — 1 exercice</div>
+        <div class="part-check"><span class="check-icon">✅</span> Partie 4 : Lire et interpréter — 3 exercices</div>
+        <div class="part-check"><span class="check-icon">✅</span> Partie 5 : Raisonnement et communication — 1 exercice</div>
+        <div class="part-check"><span class="check-icon">✅</span> Partie 6 : Méthodes de travail — 20 questions</div>
+      </div>
+      <div class="alert alert-warning" style="margin-top:16px;">
+        <span class="alert-icon">⚠️</span>
+        <span>Prenez quelques instants pour relire vos réponses avant de télécharger.</span>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="confirm-checkbox" onchange="togglePdfBtn()">
+        Je confirme avoir relu mes réponses
+      </label>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-secondary" onclick="goToPage(3)">← Modifier</button>
+      <button class="btn-pdf" id="pdf-btn" onclick="generatePDF()" disabled>📤 Télécharger (PDF)</button>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 5 — FÉLICITATIONS ========== -->
+  <div class="page" id="page-5">
+    <div class="celebration-box">
+      <div class="trophy">🏆</div>
+      <h2>Évaluation terminée !</h2>
+      <p id="congrats-text">Bravo ! Vous avez complété l'évaluation diagnostique.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📌 Prochaines étapes</div>
+      <div class="next-step">
+        <div class="step-circle">1</div>
+        <div>
+          <span>Téléchargez le fichier PDF si ce n'est pas encore fait</span>
+          <button class="btn-pdf" onclick="generatePDF()" style="margin-top:10px;padding:9px 18px;font-size:0.85rem;">📤 Télécharger à nouveau le PDF</button>
+        </div>
+      </div>
+      <div class="next-step">
+        <div class="step-circle">2</div>
+        <span>Envoyez-le à <strong>arnaud.reydellet@ac-lyon.fr</strong></span>
+      </div>
+      <div class="next-step">
+        <div class="step-circle">3</div>
+        <span>Vous recevrez un rapport personnalisé dans 24–48h</span>
+      </div>
+
+      <div class="contact-card">
+        <div class="name">👨‍🏫 Arnaud Reydellet</div>
+        <div class="detail">✉️ arnaud.reydellet@ac-lyon.fr</div>
+        <div class="detail">📞 06 72 21 46 01</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="autosave-indicator">✅ Sauvegarde automatique</div>
+
+<script>
+// ===================== DATA =====================
+const likertQuestions = [
+  { section: null, q: "1. Je fais mes devoirs le jour où ils sont donnés.", id: "lk1" },
+  { section: null, q: "2. Je relis mon cours avant de faire les exercices.", id: "lk2" },
+  { section: null, q: "3. Je travaille dans un endroit calme, sans distractions (téléphone, télévision…).", id: "lk3" },
+  { section: null, q: "4. Je révise les maths en dehors des devoirs obligatoires.", id: "lk4" },
+  { section: null, q: "5. Quand je ne comprends pas quelque chose, je le note pour le demander en classe.", id: "lk5" },
+  { section: null, q: "6. Mon cahier est bien tenu à jour et lisible.", id: "lk6" },
+  { section: "B — Mon rapport aux erreurs et à la correction", q: "7. Je corrige mes exercices après une correction en classe.", id: "lk7" },
+  { section: null, q: "8. Quand je fais une erreur, j'essaie de comprendre pourquoi je me suis trompé(e).", id: "lk8" },
+  { section: null, q: "9. Je garde mes copies et mes exercices corrigés pour les revoir avant un contrôle.", id: "lk9" },
+  { section: null, q: "10. Quand je ne comprends pas une correction, je demande des explications.", id: "lk10" },
+  { section: "C — Mon comportement face aux difficultés", q: "11. Quand un exercice est difficile, je cherche par moi-même avant de demander de l'aide.", id: "lk11" },
+  { section: null, q: "12. Quand je bloque sur un exercice, j'abandonne rapidement.", id: "lk12" },
+  { section: null, q: "13. Je demande de l'aide à mon professeur quand je ne comprends pas.", id: "lk13" },
+  { section: null, q: "14. Je demande de l'aide à un camarade, un parent ou quelqu'un d'autre quand je bloque.", id: "lk14" },
+  { section: null, q: "15. Face à un exercice que je ne connais pas, j'essaie quand même d'écrire quelque chose.", id: "lk15" },
+  { section: "D — Mon rapport aux mathématiques", q: "16. J'aime les mathématiques.", id: "lk16" },
+  { section: null, q: "17. Je me sens capable de réussir en maths.", id: "lk17" },
+  { section: null, q: "18. Je suis stressé(e) ou anxieux(se) avant un contrôle de maths.", id: "lk18" },
+  { section: null, q: "19. Je pense que les maths me seront utiles dans ma vie ou mon futur métier.", id: "lk19" },
+  { section: null, q: "20. Quand j'obtiens une mauvaise note, je me dis que je ne suis pas fait(e) pour les maths.", id: "lk20" },
+];
+
+const likertValues = {};
+
+// Build likert HTML
+function buildLikert() {
+  const container = document.getElementById('likert-questions');
+  let html = '';
+  likertQuestions.forEach(item => {
+    if (item.section) {
+      html += `<div class="section-label">${item.section}</div>`;
+    }
+    html += `
+      <div class="likert-item">
+        <div class="likert-question">${item.q}</div>
+        <div class="radio-group">
+          ${['Jamais','Parfois','Souvent','Toujours'].map(opt =>
+            `<div class="radio-pill" data-id="${item.id}" data-val="${opt}" onclick="selectPill(this)">${opt}</div>`
+          ).join('')}
+        </div>
+      </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function selectPill(el) {
+  const id = el.dataset.id;
+  const val = el.dataset.val;
+  document.querySelectorAll(`.radio-pill[data-id="${id}"]`).forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  likertValues[id] = val;
+  autoSave();
+}
+
+// ===================== NAVIGATION =====================
+let currentPage = 1;
+let currentPart = 1;
+
+function goToPage(n) {
+  if (n === 2) {
+    // validate nothing required yet
+  }
+  if (n === 4) {
+    updateSummary();
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + n).classList.add('active');
+  currentPage = n;
+  window.scrollTo(0, 0);
+}
+
+function startEval() {
+  const p = document.getElementById('prenom').value.trim();
+  const n = document.getElementById('nom').value.trim();
+  const t = document.getElementById('telephone').value.trim();
+  if (!p || !n || !t) {
+    alert('Veuillez remplir les champs obligatoires : Prénom, Nom et Numéro de téléphone.');
+    return;
+  }
+  goToPage(3);
+  showPart(1);
+}
+
+function showPart(n) {
+  document.querySelectorAll('.part-section').forEach(s => s.style.display = 'none');
+  document.getElementById('part-' + n + '-section').style.display = 'block';
+  currentPart = n;
+  updateProgress(n);
+  window.scrollTo(0, 0);
+}
+
+function nextPart(n) { showPart(n); }
+function prevPart(n) { showPart(n); }
+
+function updateProgress(n) {
+  const pct = Math.round((n / 6) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('part-label').textContent = 'Partie ' + n + '/6';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function toggleExercice(checkbox, contentId) {
+  const content = document.getElementById(contentId);
+  if (checkbox.checked) {
+    content.classList.add('locked');
+  } else {
+    content.classList.remove('locked');
+  }
+}
+
+function togglePdfBtn() {
+  const checked = document.getElementById('confirm-checkbox').checked;
+  document.getElementById('pdf-btn').disabled = !checked;
+}
+
+function updateSummary() {
+  document.getElementById('sum-prenom').textContent = document.getElementById('prenom').value || '—';
+  document.getElementById('sum-nom').textContent = document.getElementById('nom').value || '—';
+  document.getElementById('sum-date').textContent = document.getElementById('date-eval').value || '—';
+}
+
+// ===================== AUTOSAVE =====================
+let saveTimeout;
+function autoSave() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(doSave, 800);
+}
+
+function doSave() {
+  const data = collectAllData();
+  try {
+    localStorage.setItem('eval_maths_3eme', JSON.stringify(data));
+    showSaveIndicator();
+  } catch(e) {}
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('autosave-indicator');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function collectAllData() {
+  const inputs = document.querySelectorAll('input[id], textarea[id]');
+  const data = {};
+  inputs.forEach(el => { if(el.id) data[el.id] = el.value; });
+  data._likert = JSON.parse(JSON.stringify(likertValues));
+  return data;
+}
+
+function loadSavedData() {
+  try {
+    const saved = localStorage.getItem('eval_maths_3eme');
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    Object.keys(data).forEach(key => {
+      if (key === '_likert') return;
+      const el = document.getElementById(key);
+      if (el) el.value = data[key];
+    });
+    if (data._likert) {
+      Object.keys(data._likert).forEach(id => {
+        const val = data._likert[id];
+        likertValues[id] = val;
+        const pill = document.querySelector(`.radio-pill[data-id="${id}"][data-val="${val}"]`);
+        if (pill) pill.classList.add('selected');
+      });
+    }
+  } catch(e) {}
+}
+
+// Auto-save every 30s
+setInterval(doSave, 30000);
+
+// ===================== PDF GENERATION =====================
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const prenom = document.getElementById('prenom').value || 'Élève';
+  const nom = document.getElementById('nom').value || '';
+  const dateVal = document.getElementById('date-eval').value || new Date().toLocaleDateString('fr-FR');
+  const tel = document.getElementById('telephone').value || '';
+  const dateNaissance = document.getElementById('date-naissance').value || '';
+  const moy6 = document.getElementById('moy-6').value;
+  const moy5 = document.getElementById('moy-5').value;
+  const moy4 = document.getElementById('moy-4').value;
+  const moy3 = document.getElementById('moy-3').value;
+  const objectif = document.getElementById('objectif').value;
+
+  const pw = 210, ph = 297;
+  const margin = 15;
+  let y = 0;
+
+  function addPage() {
+    doc.addPage();
+    y = 20;
+    // mini header on subsequent pages
+    doc.setFillColor(30, 58, 138);
+    doc.rect(0, 0, pw, 10, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(8);
+    doc.text('Évaluation Diagnostic — Mathématiques Niveau 3ème', pw/2, 7, {align:'center'});
+    doc.setTextColor(30,30,30);
+  }
+
+  function checkY(needed) {
+    if (y + needed > ph - 20) addPage();
+  }
+
+  // ---- HEADER ----
+  doc.setFillColor(30, 58, 138);
+  doc.rect(0, 0, pw, 32, 'F');
+  doc.setFillColor(59, 130, 246);
+  doc.rect(0, 20, pw, 12, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(14);
+  doc.setFont('helvetica','bold');
+  doc.text('Évaluation Diagnostic — Mathématiques Niveau 3ème', pw/2, 13, {align:'center'});
+  doc.setFontSize(9);
+  doc.setFont('helvetica','normal');
+  doc.text('Identification des points forts et des lacunes', pw/2, 28, {align:'center'});
+  y = 40;
+
+  // ---- STUDENT INFO ----
+  // Calculate dynamic box height based on fields filled
+  const hasMoyennes = moy6 || moy5 || moy4 || moy3;
+  const hasObjectif = objectif && objectif.trim() !== '';
+  let infoBoxH = 30; // base: title + prenom/nom/date + telephone
+  if (hasMoyennes) infoBoxH += 8;
+  if (hasObjectif) infoBoxH += 8;
+  infoBoxH = Math.max(infoBoxH, 30);
+
+  doc.setTextColor(30,30,30);
+  doc.setFillColor(240, 249, 255);
+  doc.roundedRect(margin, y, pw - 2*margin, infoBoxH, 3, 3, 'F');
+  doc.setDrawColor(59,130,246);
+  doc.roundedRect(margin, y, pw - 2*margin, infoBoxH, 3, 3, 'S');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(11);
+  doc.text('Informations de l\'élève', margin+5, y+8);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10);
+  // Line 1: Prénom / Nom / Date
+  doc.text(`Prénom : ${prenom}`, margin+5, y+16);
+  doc.text(`Nom : ${nom}`, margin+70, y+16);
+  doc.text(`Date : ${dateVal}`, margin+140, y+16);
+  // Line 2: Telephone + Date de naissance
+  doc.text(`Téléphone : ${tel}`, margin+5, y+24);
+  if (dateNaissance) doc.text(`Date de naissance : ${dateNaissance}`, margin+80, y+24);
+  // Line 3: Moyennes (if any)
+  let infoY = y + 24;
+  if (hasMoyennes) {
+    infoY += 8;
+    let moyTxt = 'Moyennes : ';
+    if (moy6) moyTxt += `6ème : ${moy6}   `;
+    if (moy5) moyTxt += `5ème : ${moy5}   `;
+    if (moy4) moyTxt += `4ème : ${moy4}   `;
+    if (moy3) moyTxt += `3ème : ${moy3}`;
+    doc.text(moyTxt, margin+5, infoY);
+  }
+  // Line 4: Objectif (if any)
+  if (hasObjectif) {
+    infoY += 8;
+    const objLines = doc.splitTextToSize(`Objectif : ${objectif}`, pw - 2*margin - 10);
+    doc.text(objLines[0], margin+5, infoY);
+  }
+  y += infoBoxH + 8;
+
+  function sectionHeader(title) {
+    checkY(14);
+    doc.setFillColor(30, 58, 138);
+    doc.rect(margin, y, pw - 2*margin, 9, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.text(title, margin+4, y+6.5);
+    doc.setTextColor(30,30,30);
+    y += 13;
+  }
+
+  function exHeader(title) {
+    checkY(10);
+    doc.setFillColor(239, 246, 255);
+    doc.rect(margin, y, pw - 2*margin, 8, 'F');
+    doc.setDrawColor(59,130,246);
+    doc.rect(margin, y, 3, 8, 'F');
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(30,58,138);
+    doc.text(title, margin+6, y+5.5);
+    doc.setTextColor(30,30,30);
+    y += 11;
+  }
+
+  function qLine(qText, answer) {
+    checkY(18);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(9);
+    const lines = doc.splitTextToSize(qText, pw - 2*margin - 6);
+    lines.forEach(line => {
+      checkY(6);
+      doc.text(line, margin+4, y);
+      y += 5;
+    });
+    doc.setFillColor(250,250,250);
+    doc.setDrawColor(200,200,210);
+    const boxH = 7;
+    doc.rect(margin+4, y, pw - 2*margin - 8, boxH, 'FD');
+    if (answer) {
+      doc.setFont('helvetica','italic');
+      doc.setFontSize(9);
+      const alines = doc.splitTextToSize(answer, pw - 2*margin - 16);
+      doc.text(alines[0] || '', margin+7, y+5);
+    }
+    y += boxH + 3;
+  }
+
+  // ---- PART 1 ----
+  sectionHeader('PARTIE 1 : Savoir calculer');
+  exHeader('Exercice 1 : Opérations sur les fractions');
+  qLine('1. Simplifier le plus possible la fraction suivante : 18/24', document.getElementById('p1_ex1_q1').value);
+  qLine('2. Additionner les fractions suivantes : 3/7 + 2/7', document.getElementById('p1_ex1_q2').value);
+  qLine('3. Additionner les fractions suivantes : 1/3 + 1/4', document.getElementById('p1_ex1_q3').value);
+  qLine('4. Additionner les fractions suivantes : 3/4 + 5/6', document.getElementById('p1_ex1_q4').value);
+  qLine('5. Multiplier les fractions suivantes : 3/4 × 5/6', document.getElementById('p1_ex1_q5').value);
+
+  exHeader('Exercice 2 : Nombres relatifs');
+  qLine('1. Calculer : (-5) + 8', document.getElementById('p1_ex2_q1').value);
+  qLine('2. Calculer : 3 - (-4)', document.getElementById('p1_ex2_q2').value);
+  qLine('3. Calculer : (-7) + 3 + (-2) + 6', document.getElementById('p1_ex2_q3').value);
+  qLine('4. Calculer : (-3) × (-5)', document.getElementById('p1_ex2_q4').value);
+  qLine('5. Calculer : (-24) ÷ 6', document.getElementById('p1_ex2_q5').value);
+  qLine('6. Calculer : (-2) × 3 + (-4)', document.getElementById('p1_ex2_q6').value);
+
+  exHeader('Exercice 3 : Priorités opératoires');
+  qLine('1. Calculer : 3 + 4 × 2', document.getElementById('p1_ex3_q1').value);
+  qLine('2. Calculer : (3 + 4) × 2', document.getElementById('p1_ex3_q2').value);
+  qLine('3. Calculer : 12 - 6 ÷ 3 + 1', document.getElementById('p1_ex3_q3').value);
+  qLine('4. Calculer : (12 - 6) ÷ (3 + 1)', document.getElementById('p1_ex3_q4').value);
+  qLine('5. Calculer : 2 × (5 - 3)²', document.getElementById('p1_ex3_q5').value);
+
+  // ---- PART 2 ----
+  sectionHeader('PARTIE 2 : Algèbre et expressions littérales');
+  exHeader('Exercice 4 : Développer et réduire');
+  qLine('1. Développer et réduire : 3(2x - 1)', document.getElementById('p2_ex4_q1').value);
+  qLine('2. Développer et réduire : -2(x + 5)', document.getElementById('p2_ex4_q2').value);
+  qLine('3. Développer et réduire : 4(3x - 2) + x', document.getElementById('p2_ex4_q3').value);
+  qLine('4. Développer et réduire : (x + 3)(x - 1)', document.getElementById('p2_ex4_q4').value);
+  qLine('5. Factoriser : 6x + 9', document.getElementById('p2_ex4_q5').value);
+  qLine('6. Factoriser : 4x² - 12x', document.getElementById('p2_ex4_q6').value);
+
+  exHeader('Exercice 5 : Résoudre des équations');
+  qLine('1. Résoudre : 2x + 3 = 11', document.getElementById('p2_ex5_q1').value);
+  qLine('2. Résoudre : 5x - 4 = 2x + 8', document.getElementById('p2_ex5_q2').value);
+  qLine('3. Résoudre : 3(x - 2) = 9', document.getElementById('p2_ex5_q3').value);
+  qLine('4. Résoudre : -2x + 7 = 1', document.getElementById('p2_ex5_q4').value);
+  qLine('5. Résoudre : 4(x + 1) = 2(x + 5)', document.getElementById('p2_ex5_q5').value);
+
+  exHeader('Exercice 6 : Substitution');
+  qLine('1. Calculer la valeur de 3x - 5 pour x = 4', document.getElementById('p2_ex6_q1').value);
+  qLine('2. Calculer la valeur de x² + 2x pour x = -3', document.getElementById('p2_ex6_q2').value);
+  qLine('3. Calculer la valeur de 2(x + 1) - x pour x = 7', document.getElementById('p2_ex6_q3').value);
+  qLine('4. Soit A = 4x - 2 et B = 2x + 6. Pour quelle valeur de x a-t-on A = B ?', document.getElementById('p2_ex6_q4').value);
+
+  // ---- PART 3 ----
+  sectionHeader('PARTIE 3 : Géométrie');
+  exHeader('Exercice 7 : Géométrie, propriétés et calculs');
+  qLine('1. Dans un triangle rectangle, les deux côtés de l\'angle droit mesurent 3 cm et 4 cm. Calculer la longueur de l\'hypoténuse.', document.getElementById('p3_ex7_q1').value);
+  qLine('2. Dans un triangle, on sait que AB = 10 cm, AC = 6 cm et BC = 8 cm. Ce triangle est-il rectangle ? Justifier.', document.getElementById('p3_ex7_q2').value);
+  qLine('3. Calculer l\'aire d\'un triangle de base 8 cm et de hauteur 5 cm.', document.getElementById('p3_ex7_q3').value);
+
+  // ---- PART 4 ----
+  sectionHeader('PARTIE 4 : Lire et interpréter');
+  exHeader('Exercice 8 : Proportionnalité et fonctions');
+  qLine('1. Un article coûte 45 €. On applique une réduction de 20 %. Quel est le nouveau prix ?', document.getElementById('p4_ex8_q1').value);
+  qLine('2. Dans un tableau de proportionnalité, on a : 3 correspond à 7,5. Quelle valeur correspond à 8 ?', document.getElementById('p4_ex8_q2').value);
+  qLine('3. Une voiture parcourt 360 km en 4 heures. Quelle distance parcourt-elle en 7 heures à la même vitesse ?', document.getElementById('p4_ex8_q3').value);
+  qLine('4. Un produit a augmenté de 15 €, passant de 60 € à 75 €. Quel est le pourcentage d\'augmentation ?', document.getElementById('p4_ex8_q4').value);
+  qLine('5. Le tableau suivant est-il un tableau de proportionnalité ? Justifier. (x : 4, 6, 10  —  y : 10, 15, 24)', document.getElementById('p4_ex8_q5').value);
+  qLine('6. Sur une carte, 1 cm représente 5 km. Deux villes sont distantes de 7,5 cm sur la carte. Quelle est la distance réelle ?', document.getElementById('p4_ex8_q6').value);
+
+  exHeader('Exercice 9 : Lecture de données et proportionnalité');
+  qLine('Un magasin vend des stylos : 3 stylos = 4,50€ / 6 stylos = 9,00€ / 9 stylos = 13,50€ / 12 stylos = 18,00€', '');
+  qLine('1. Ce tableau est-il un tableau de proportionnalité ? Justifier.', document.getElementById('p4_ex9_q1').value);
+  qLine('2. Quel est le prix d\'un stylo ?', document.getElementById('p4_ex9_q2').value);
+  qLine('3. Combien coûtent 20 stylos ?', document.getElementById('p4_ex9_q3').value);
+  qLine('4. Avec 30 €, combien de stylos peut-on acheter ?', document.getElementById('p4_ex9_q4').value);
+
+  exHeader('Exercice 10 : Fonctions');
+  qLine('1. Soit f la fonction définie par f(x) = 2x - 3. Calculer f(0), f(4) et f(-1).', document.getElementById('p4_ex10_q1').value);
+  qLine('2. Soit g la fonction définie par g(x) = -x + 5. Pour quelle valeur de x a-t-on g(x) = 0 ?', document.getElementById('p4_ex10_q2').value);
+  qLine('3a. D\'après la courbe f(x) = x² : quelle est l\'image de 1 ?', document.getElementById('p4_ex10_q3a').value);
+  qLine('3b. D\'après la courbe f(x) = x² : donner les antécédents de 1.', document.getElementById('p4_ex10_q3b').value);
+  const ta = document.getElementById('p4_ex10_q4a').value;
+  const tb = document.getElementById('p4_ex10_q4b').value;
+  const tc = document.getElementById('p4_ex10_q4c').value;
+  qLine('4. Soit f(x) = x - 1. Compléter le tableau de valeurs. Réponses :', `f(-2) = ${ta || '…'}     f(0) = ${tb || '…'}     f(2) = ${tc || '…'}`);
+
+  // ---- PART 5 ----
+  sectionHeader('PARTIE 5 : Raisonnement et communication mathématique');
+  exHeader('Exercice 11 : Raisonnement et justification');
+  qLine('1. Un élève affirme que (-3)² = -9. A-t-il raison ? Justifier.', document.getElementById('p5_ex11_q1').value);
+  qLine('2. Marie dit que 1/2 + 1/3 = 2/5. A-t-elle raison ? Corriger si nécessaire.', document.getElementById('p5_ex11_q2').value);
+  qLine('3. Un rectangle a un périmètre de 36 cm. Sa longueur est le double de sa largeur. Quelles sont ses dimensions ?', document.getElementById('p5_ex11_q3').value);
+  qLine('4. Paul gagne 1 200 € par mois. Il dépense 35 % en loyer et 20 % en nourriture. Combien lui reste-t-il ?', document.getElementById('p5_ex11_q4').value);
+
+  // ---- PART 6 ----
+  sectionHeader('PARTIE 6 : Méthodes de travail');
+  checkY(10);
+  const sections6 = ['A — Mon travail à la maison','B — Mon rapport aux erreurs','C — Mon comportement face aux difficultés','D — Mon rapport aux mathématiques'];
+  let curSec = '';
+  likertQuestions.forEach(item => {
+    if (item.section && item.section !== curSec) {
+      curSec = item.section;
+      checkY(8);
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(9);
+      doc.setTextColor(59,130,246);
+      doc.text(item.section.toUpperCase(), margin+4, y);
+      doc.setTextColor(30,30,30);
+      y += 6;
+    }
+    const val = likertValues[item.id] || '—';
+    checkY(7);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8.5);
+    const lines = doc.splitTextToSize(item.q, pw - 2*margin - 40);
+    doc.text(lines[0], margin+4, y);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(30,58,138);
+    doc.text(val, pw - margin - 5, y, {align:'right'});
+    doc.setTextColor(30,30,30);
+    y += 5.5;
+  });
+
+  // ---- FOOTER ----
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFillColor(30,58,138);
+    doc.rect(0, ph-12, pw, 12, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica','normal');
+    doc.text(`Généré le ${new Date().toLocaleDateString('fr-FR')} — arnaud.reydellet@ac-lyon.fr — 06 72 21 46 01`, pw/2, ph-5, {align:'center'});
+    doc.text(`Page ${i}/${pageCount}`, pw - margin, ph-5, {align:'right'});
+  }
+
+  // Save PDF
+  const filename = `Evaluation_${prenom}_${nom}.pdf`.replace(/\s+/g,'_');
+  doc.save(filename);
+
+  // Go to page 5
+  setTimeout(() => {
+    const pEl = document.getElementById('congrats-text');
+    if (pEl) pEl.textContent = `Bravo ${prenom} ! Vous avez complété l'évaluation diagnostique.`;
+    goToPage(5);
+  }, 500);
+}
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today's date
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  document.getElementById('date-eval').value = `${yyyy}-${mm}-${dd}`;
+
+  buildLikert();
+  loadSavedData();
+});
+</script>
+</body>
+</html>
